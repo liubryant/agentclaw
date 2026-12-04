@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.ui.shell.schedule
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.inmo.core_common.ui.viewModel.BaseViewModel
 import ai.cjym.agentclaw.ui.shell.ShellSeedData
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,7 +40,7 @@ class ScheduleViewModel : BaseViewModel() {
                         !enabled -> ScheduleStatus.PAUSED
                         else -> task.status
                     },
-                    nextRunAt = if (enabled) task.nextRunAt.takeUnless { it == "已暂停" } ?: "今天 21:00" else "已暂停"
+                    nextRunAt = if (enabled) task.nextRunAt.takeUnless { it == uiText(ai.cjym.agentclaw.R.string.ui_paused) } ?: uiText(ai.cjym.agentclaw.R.string.ui_today_at_21_00) else uiText(ai.cjym.agentclaw.R.string.ui_paused)
                 )
             }
         }
@@ -51,12 +53,12 @@ class ScheduleViewModel : BaseViewModel() {
             listOf(
                 ScheduledTaskUiModel(
                     id = "task_custom_$nextIndex",
-                    title = "新建任务 $nextIndex",
-                    summary = "待补充执行条件与触发动作",
-                    scheduleText = "每天 21:${10 + nextIndex}",
+                    title = uiText(ai.cjym.agentclaw.R.string.ui_new_task, nextIndex),
+                    summary = uiText(ai.cjym.agentclaw.R.string.ui_add_conditions_and_actions),
+                    scheduleText = uiText(ai.cjym.agentclaw.R.string.ui_daily_at_21, 10 + nextIndex),
                     status = ScheduleStatus.PAUSED,
-                    lastRunAt = "尚未运行",
-                    nextRunAt = "已暂停",
+                    lastRunAt = uiText(ai.cjym.agentclaw.R.string.ui_not_run_yet),
+                    nextRunAt = uiText(ai.cjym.agentclaw.R.string.ui_paused),
                     enabled = false
                 )
             ) + tasks

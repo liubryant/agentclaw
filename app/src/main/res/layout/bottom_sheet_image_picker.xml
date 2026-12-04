@@ -19,7 +19,7 @@
         android:layout_marginTop="16dp"
         android:layout_marginBottom="4dp"
         android:gravity="center"
-        android:text="选择图片"
+        android:text="@string/ui_choose_an_image"
         android:textColor="@color/text_primary"
         android:textSize="15sp"
         android:fontFamily="@font/misans_medium"
@@ -57,7 +57,7 @@
                     android:layout_gravity="center"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_picker_camera"
-                    android:contentDescription="相机" />
+                    android:contentDescription="@string/ui_camera" />
             </FrameLayout>
 
             <TextView
@@ -65,7 +65,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:fontFamily="@font/misans_medium"
-                android:text="拍照"
+                android:text="@string/ui_take_a_photo"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
         </LinearLayout>
@@ -96,7 +96,7 @@
                     android:layout_gravity="center"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_picker_gallery"
-                    android:contentDescription="相册" />
+                    android:contentDescription="@string/ui_photos" />
             </FrameLayout>
 
             <TextView
@@ -104,7 +104,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:fontFamily="@font/misans_medium"
-                android:text="从相册选择"
+                android:text="@string/ui_choose_from_photos"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
         </LinearLayout>

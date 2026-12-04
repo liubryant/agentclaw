@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.data.repository
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.cjym.agentclaw.data.local.prefs.PreferencesManager
 import ai.cjym.agentclaw.data.remote.api.NetworkModule
 import android.content.Context
@@ -38,7 +40,7 @@ class AuthService(private val context: Context) {
             response.use {
                 val json = JSONObject(it.body?.string() ?: "{}")
                 if (!isSuccess(json)) {
-                    throw Exception(json.optString("msg", "验证码发送失败，请稍后重试").ifEmpty { "验证码发送失败，请稍后重试" })
+                    throw Exception(json.optString("msg", uiText(ai.cjym.agentclaw.R.string.ui_failed_to_send_code_please_try_again_later)).ifEmpty { uiText(ai.cjym.agentclaw.R.string.ui_failed_to_send_code_please_try_again_later) })
                 }
             }
         }
@@ -63,7 +65,7 @@ class AuthService(private val context: Context) {
             response.use {
                 val json = JSONObject(it.body?.string() ?: "{}")
                 if (!isSuccess(json)) {
-                    throw Exception(json.optString("msg", "登录失败，请稍后重试").ifEmpty { "登录失败，请稍后重试" })
+                    throw Exception(json.optString("msg", uiText(ai.cjym.agentclaw.R.string.ui_sign_in_failed_please_try_again_later)).ifEmpty { uiText(ai.cjym.agentclaw.R.string.ui_sign_in_failed_please_try_again_later) })
                 }
                 val data = json.optJSONObject("data")
                 LoginResult(
@@ -95,7 +97,7 @@ class AuthService(private val context: Context) {
             response.use {
                 val json = JSONObject(it.body?.string() ?: "{}")
                 if (!isSuccess(json)) {
-                    throw Exception(json.optString("msg", "登录失败，请稍后重试").ifEmpty { "登录失败，请稍后重试" })
+                    throw Exception(json.optString("msg", uiText(ai.cjym.agentclaw.R.string.ui_sign_in_failed_please_try_again_later)).ifEmpty { uiText(ai.cjym.agentclaw.R.string.ui_sign_in_failed_please_try_again_later) })
                 }
                 val data = json.optJSONObject("data")
                 LoginResult(
@@ -125,7 +127,7 @@ class AuthService(private val context: Context) {
             response.use {
                 val json = JSONObject(it.body?.string() ?: "{}")
                 if (!isSuccess(json)) {
-                    throw Exception(json.optString("msg", "设置失败，请稍后重试").ifEmpty { "设置失败，请稍后重试" })
+                    throw Exception(json.optString("msg", uiText(ai.cjym.agentclaw.R.string.ui_failed_to_save_settings_please_try_again_later)).ifEmpty { uiText(ai.cjym.agentclaw.R.string.ui_failed_to_save_settings_please_try_again_later) })
                 }
             }
         }
@@ -147,7 +149,7 @@ class AuthService(private val context: Context) {
             response.use {
                 val json = JSONObject(it.body?.string() ?: "{}")
                 if (!isSuccess(json)) {
-                    throw Exception(json.optString("msg", "注销失败，请稍后重试").ifEmpty { "注销失败，请稍后重试" })
+                    throw Exception(json.optString("msg", uiText(ai.cjym.agentclaw.R.string.ui_account_deletion_failed_please_try_again_later)).ifEmpty { uiText(ai.cjym.agentclaw.R.string.ui_account_deletion_failed_please_try_again_later) })
                 }
             }
         }

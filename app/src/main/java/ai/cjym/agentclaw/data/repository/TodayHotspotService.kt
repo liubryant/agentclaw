@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.data.repository
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.cjym.agentclaw.R
 import ai.cjym.agentclaw.data.local.prefs.PreferencesManager
 import ai.cjym.agentclaw.data.remote.api.NetworkModule
@@ -26,11 +28,11 @@ class TodayHotspotService(context: Context) {
                 .get()
                 .build()
             client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) throw IllegalStateException("今日热点加载失败（HTTP ${response.code}）")
+                if (!response.isSuccessful) throw IllegalStateException(uiText(ai.cjym.agentclaw.R.string.ui_failed_to_load_trending_topics_http, response.code))
                 val root = JSONObject(response.body?.string().orEmpty())
                 val code = root.opt("code")?.toString()
-                if (code != "0") throw IllegalStateException(root.optString("msg", "今日热点加载失败"))
-                val array = root.optJSONArray("data") ?: throw IllegalStateException("今日热点数据为空")
+                if (code != "0") throw IllegalStateException(root.optString("msg", uiText(ai.cjym.agentclaw.R.string.ui_failed_to_load_trending_topics)))
+                val array = root.optJSONArray("data") ?: throw IllegalStateException(uiText(ai.cjym.agentclaw.R.string.ui_no_trending_topics_available))
                 val defaults = ShellSeedData.ideaTemplates()
                 buildList {
                     for (index in 0 until array.length()) {
@@ -45,12 +47,12 @@ class TodayHotspotService(context: Context) {
                             title = title,
                             subtitle = subtitle,
                             promptTemplate = prompt,
-                            tags = fixed?.tags ?: listOf("热点", "推荐"),
+                            tags = fixed?.tags ?: listOf(uiText(ai.cjym.agentclaw.R.string.ui_trending), uiText(ai.cjym.agentclaw.R.string.ui_recommended)),
                             category = fixed?.category ?: IdeaCategory.WORK,
                             accentColorRes = fixed?.accentColorRes ?: R.color.idea_soft_pink
                         ))
                     }
-                }.ifEmpty { throw IllegalStateException("今日热点没有可展示内容") }
+                }.ifEmpty { throw IllegalStateException(uiText(ai.cjym.agentclaw.R.string.ui_no_trending_topics_to_display)) }
             }
         }
     }

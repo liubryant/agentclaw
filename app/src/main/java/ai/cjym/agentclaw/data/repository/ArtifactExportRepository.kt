@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.data.repository
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.cjym.agentclaw.data.aigc.AigcMetadataWriter
 import ai.cjym.agentclaw.domain.model.ArtifactExportItemResult
 import ai.cjym.agentclaw.domain.model.ArtifactExportResult
@@ -73,7 +75,7 @@ class ArtifactExportRepository(context: Context) {
             val key = workspaceKeyOf(artifact.originalPath)
             val result = runCatching {
                 val bytes = resolveArtifactBytes(artifact.originalPath)
-                    ?: throw IllegalStateException("源文件不存在或不可读取")
+                    ?: throw IllegalStateException(uiText(ai.cjym.agentclaw.R.string.ui_source_file_missing_or_unreadable))
                 val fileName = buildExportFileName(artifact)
                 val fingerprint = buildFingerprint(fileName, bytes)
                 val duplicated = exportedContentFingerprints.contains(fingerprint)
@@ -102,7 +104,7 @@ class ArtifactExportRepository(context: Context) {
                 ArtifactExportItemResult(
                     artifactId = artifact.id,
                     success = false,
-                    errorMessage = error.message ?: "导出失败"
+                    errorMessage = error.message ?: uiText(ai.cjym.agentclaw.R.string.ui_export_failed)
                 )
             }
             key to result
@@ -114,7 +116,7 @@ class ArtifactExportRepository(context: Context) {
                 ?: ArtifactExportItemResult(
                     artifactId = artifact.id,
                     success = false,
-                    errorMessage = "导出失败"
+                    errorMessage = uiText(ai.cjym.agentclaw.R.string.ui_export_failed)
                 )
             if (base.artifactId == artifact.id) {
                 base
@@ -298,13 +300,13 @@ class ArtifactExportRepository(context: Context) {
             val uri = existingUri ?: appContext.contentResolver.insert(
                 MediaStore.Downloads.EXTERNAL_CONTENT_URI,
                 values
-            ) ?: throw IllegalStateException("无法创建导出文件")
+            ) ?: throw IllegalStateException(uiText(ai.cjym.agentclaw.R.string.ui_could_not_create_export_file))
             if (existingUri != null) {
                 appContext.contentResolver.update(uri, values, null, null)
             }
             appContext.contentResolver.openOutputStream(uri, "wt")?.use { output ->
                 output.write(watermarkedBytes)
-            } ?: throw IllegalStateException("无法写入导出文件")
+            } ?: throw IllegalStateException(uiText(ai.cjym.agentclaw.R.string.ui_could_not_write_export_file))
             uri.toString()
         } else {
             @Suppress("DEPRECATION")

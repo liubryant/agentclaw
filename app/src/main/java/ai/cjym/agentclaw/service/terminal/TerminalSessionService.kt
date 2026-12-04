@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.service.terminal
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -80,10 +82,10 @@ class TerminalSessionService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "AgentClaw Terminal",
+                uiText(ai.cjym.agentclaw.R.string.ui_terminal_notification),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Keeps the terminal session running in the background"
+                description = uiText(ai.cjym.agentclaw.R.string.ui_terminal_background_description)
             }
             val manager = getSystemService(NotificationManager::class.java) as NotificationManager
             manager.createNotificationChannel(channel)
@@ -99,8 +101,8 @@ class TerminalSessionService : Service() {
 
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, CHANNEL_ID)
-                .setContentTitle("AgentClaw Terminal")
-                .setContentText("Terminal session active")
+                .setContentTitle(uiText(ai.cjym.agentclaw.R.string.ui_terminal_notification))
+                .setContentText(uiText(ai.cjym.agentclaw.R.string.ui_terminal_active))
                 .setSmallIcon(android.R.drawable.ic_menu_manage)
                 .setContentIntent(pendingIntent)
                 .setOngoing(true)
@@ -108,8 +110,8 @@ class TerminalSessionService : Service() {
         } else {
             @Suppress("DEPRECATION")
             Notification.Builder(this)
-                .setContentTitle("AgentClaw Terminal")
-                .setContentText("Terminal session active")
+                .setContentTitle(uiText(ai.cjym.agentclaw.R.string.ui_terminal_notification))
+                .setContentText(uiText(ai.cjym.agentclaw.R.string.ui_terminal_active))
                 .setSmallIcon(android.R.drawable.ic_menu_manage)
                 .setContentIntent(pendingIntent)
                 .setOngoing(true)

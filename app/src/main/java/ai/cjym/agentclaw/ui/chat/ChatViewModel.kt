@@ -1,5 +1,7 @@
 ﻿package ai.cjym.agentclaw.ui.chat
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.inmo.core_common.ui.viewModel.BaseViewModel
 import ai.cjym.agentclaw.data.repository.ChatRepository
 import ai.cjym.agentclaw.data.repository.ChatService
@@ -139,7 +141,7 @@ class ChatViewModel : BaseViewModel() {
                 }
             } catch (t: Throwable) {
                 if (!isCancellation(t)) {
-                    _state.value = _state.value.copy(errorMessage = t.message ?: "Failed to send message")
+                    _state.value = _state.value.copy(errorMessage = t.message ?: uiText(ai.cjym.agentclaw.R.string.ui_failed_to_send_message))
                 }
             } finally {
                 finalizeAssistant(selected, assistantId)

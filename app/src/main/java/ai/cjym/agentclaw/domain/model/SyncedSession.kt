@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.domain.model
 
+import ai.cjym.agentclaw.i18n.uiText
+
 data class SyncedSession(
     val sessionKey: String,
     val title: String,
@@ -23,7 +25,7 @@ data class SyncedSession(
                 !displayName.isNullOrEmpty() -> displayName
                 !sessionId.isNullOrEmpty() -> sessionId.take(8)
                 key.isNotEmpty() -> key
-                else -> "Untitled"
+                else -> uiText(ai.cjym.agentclaw.R.string.ui_untitled)
             }
 
             return SyncedSession(

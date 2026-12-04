@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.domain.model
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.cjym.agentclaw.constants.AppConstants
 import ai.cjym.agentclaw.data.remote.api.BotNetworkModule
 import androidx.annotation.ColorInt
@@ -23,7 +25,7 @@ data class AiProvider(
         val ANTHROPIC = AiProvider(
             id = "anthropic",
             name = "Anthropic",
-            description = "Claude models for advanced reasoning and coding",
+            description = uiText(ai.cjym.agentclaw.R.string.ui_claude_models_for_advanced_reasoning_and_coding),
             iconResName = "ic_psychology",
             color = 0xFFD97706.toInt(),
             baseUrl = "https://api.anthropic.com/v1",
@@ -39,7 +41,7 @@ data class AiProvider(
         val OPENAI = AiProvider(
             id = "openai",
             name = "OpenAI",
-            description = "GPT and o-series models",
+            description = uiText(ai.cjym.agentclaw.R.string.ui_gpt_and_o_series_models),
             iconResName = "ic_auto_awesome",
             color = 0xFF10A37F.toInt(),
             baseUrl = "https://api.openai.com/v1",
@@ -50,7 +52,7 @@ data class AiProvider(
         val GOOGLE = AiProvider(
             id = "google",
             name = "Google Gemini",
-            description = "Gemini family of multimodal models",
+            description = uiText(ai.cjym.agentclaw.R.string.ui_gemini_family_of_multimodal_models),
             iconResName = "ic_diamond",
             color = 0xFF4285F4.toInt(),
             baseUrl = "https://generativelanguage.googleapis.com/v1beta",
@@ -66,7 +68,7 @@ data class AiProvider(
         val OPENROUTER = AiProvider(
             id = "openrouter",
             name = "OpenRouter",
-            description = "Unified API for hundreds of models",
+            description = uiText(ai.cjym.agentclaw.R.string.ui_unified_api_for_hundreds_of_models),
             iconResName = "ic_route",
             color = 0xFF6366F1.toInt(),
             baseUrl = "https://openrouter.ai/api/v1",
@@ -82,7 +84,7 @@ data class AiProvider(
         val NVIDIA = AiProvider(
             id = "nvidia",
             name = "NVIDIA NIM",
-            description = "GPU-optimized inference endpoints",
+            description = uiText(ai.cjym.agentclaw.R.string.ui_gpu_optimized_inference_endpoints),
             iconResName = "ic_memory",
             color = 0xFF76B900.toInt(),
             baseUrl = "https://integrate.api.nvidia.com/v1",
@@ -99,7 +101,7 @@ data class AiProvider(
         val DEEPSEEK = AiProvider(
             id = "deepseek",
             name = "DeepSeek",
-            description = "High-performance open models",
+            description = uiText(ai.cjym.agentclaw.R.string.ui_high_performance_open_models),
             iconResName = "ic_explore",
             color = 0xFF0EA5E9.toInt(),
             baseUrl = "https://api.deepseek.com/v1",
@@ -110,7 +112,7 @@ data class AiProvider(
         val XAI = AiProvider(
             id = "xai",
             name = "xAI",
-            description = "Grok models from xAI",
+            description = uiText(ai.cjym.agentclaw.R.string.ui_grok_models_from_xai),
             iconResName = "ic_bolt",
             color = 0xFFEF4444.toInt(),
             baseUrl = "https://api.x.ai/v1",
@@ -121,7 +123,7 @@ data class AiProvider(
         val ZHIPU = AiProvider(
             id = "zai",
             name = "Zhipu AI",
-            description = "GLM series models by Zhipu AI",
+            description = uiText(ai.cjym.agentclaw.R.string.ui_glm_series_models_by_zhipu_ai),
             iconResName = "ic_hub",
             color = 0xFF4F46E5.toInt(),
             baseUrl = "https://open.bigmodel.cn/api/paas/v4",
@@ -139,7 +141,7 @@ data class AiProvider(
         val MINIMAX = AiProvider(
             id = "minimax",
             name = "MiniMax",
-            description = "MiniMax M2.5 reasoning models",
+            description = uiText(ai.cjym.agentclaw.R.string.ui_minimax_m2_5_reasoning_models),
             iconResName = "ic_blur_on",
             color = 0xFF1A1A2E.toInt(),
             baseUrl = "https://api.minimax.io/anthropic",
@@ -152,7 +154,7 @@ data class AiProvider(
         val MINIMAX_CN = AiProvider(
             id = "minimax-cn",
             name = "MiniMax (CN)",
-            description = "MiniMax China endpoints for domestic deployment",
+            description = uiText(ai.cjym.agentclaw.R.string.ui_minimax_china_endpoints_for_domestic_deployment),
             iconResName = "ic_blur_on",
             color = 0xFF1A1A2E.toInt(),
             baseUrl = "https://api.minimaxi.com/anthropic",
@@ -165,7 +167,7 @@ data class AiProvider(
         val AGENTCLAW = AiProvider(
             id = "agentclaw",
             name = "AgentClaw",
-            description = "clawbootdo OpenAI-compatible chat service",
+            description = uiText(ai.cjym.agentclaw.R.string.ui_clawbootdo_openai_compatible_chat_service),
             iconResName = "ic_hub",
             color = 0xFF4F46E5.toInt(),
             baseUrl = "https://www.cjym123.cn/v1",

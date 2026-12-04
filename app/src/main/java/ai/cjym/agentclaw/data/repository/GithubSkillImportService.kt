@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.data.repository
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import android.content.Context
 import ai.cjym.agentclaw.R
 import com.google.gson.Gson
@@ -235,7 +237,7 @@ class GithubSkillImportService(
                 root.isJsonObject -> {
                     fileCount += handleEntry(root, localDir, stack)
                 }
-                else -> throw IllegalStateException("GitHub API 返回格式异常")
+                else -> throw IllegalStateException(uiText(ai.cjym.agentclaw.R.string.ui_unexpected_github_api_response))
             }
         }
 
@@ -259,7 +261,7 @@ class GithubSkillImportService(
             }
             "file" -> {
                 val downloadUrl = obj.get("download_url")?.asString
-                    ?: throw IllegalStateException("文件 $name 缺少 download_url")
+                    ?: throw IllegalStateException(uiText(ai.cjym.agentclaw.R.string.ui_file_is_missing_download_url, name))
                 val bytes = getBytes(downloadUrl)
                 File(localDir, name).apply {
                     parentFile?.mkdirs()
@@ -280,7 +282,7 @@ class GithubSkillImportService(
 
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {
-                throw IllegalStateException("GitHub API 请求失败: HTTP ${response.code}")
+                throw IllegalStateException(uiText(ai.cjym.agentclaw.R.string.ui_github_api_request_failed_http, response.code))
             }
             return response.body?.string().orEmpty()
         }
@@ -294,7 +296,7 @@ class GithubSkillImportService(
 
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {
-                throw IllegalStateException("下载文件失败: HTTP ${response.code}")
+                throw IllegalStateException(uiText(ai.cjym.agentclaw.R.string.ui_file_download_failed_http, response.code))
             }
             return response.body?.bytes() ?: ByteArray(0)
         }

@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.pay
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.cjym.agentclaw.data.local.prefs.PreferencesManager
 import android.content.Context
 import okhttp3.MediaType.Companion.toMediaType
@@ -30,9 +32,9 @@ class PaymentApi(context: Context) {
             Request.Builder().url("$baseUrl/products").get().build()
         ).execute()
         response.use {
-            val raw = it.body?.string() ?: throw Exception("响应为空")
+            val raw = it.body?.string() ?: throw Exception(uiText(ai.cjym.agentclaw.R.string.ui_empty_response))
             val json = JSONObject(raw)
-            if (!isSuccess(json)) throw Exception(json.optString("msg", "获取商品失败"))
+            if (!isSuccess(json)) throw Exception(json.optString("msg", uiText(ai.cjym.agentclaw.R.string.ui_failed_to_load_products)))
             val data = json.opt("data")
             val arr: JSONArray = when {
                 data is JSONArray -> data
@@ -40,9 +42,9 @@ class PaymentApi(context: Context) {
                     data.optJSONArray("list")
                         ?: data.optJSONArray("products")
                         ?: data.optJSONArray("items")
-                        ?: throw Exception("无法解析商品列表，字段: ${data.keys().asSequence().toList()}")
+                        ?: throw Exception(uiText(ai.cjym.agentclaw.R.string.ui_could_not_parse_product_list_fields, data.keys().asSequence().toList()))
                 }
-                else -> throw Exception("data 字段格式不支持: ${raw.take(200)}")
+                else -> throw Exception(uiText(ai.cjym.agentclaw.R.string.ui_unsupported_data_format, raw.take(200)))
             }
             return (0 until arr.length()).map { i -> VipProduct.from(arr.getJSONObject(i)) }
         }
@@ -64,7 +66,7 @@ class PaymentApi(context: Context) {
         ).execute()
         response.use {
             val json = JSONObject(it.body?.string() ?: "{}")
-            if (!isSuccess(json)) throw Exception(json.optString("msg", "创建订单失败"))
+            if (!isSuccess(json)) throw Exception(json.optString("msg", uiText(ai.cjym.agentclaw.R.string.ui_failed_to_create_order)))
             return json.optJSONObject("data") ?: JSONObject()
         }
     }
@@ -79,7 +81,7 @@ class PaymentApi(context: Context) {
         ).execute()
         response.use {
             val json = JSONObject(it.body?.string() ?: "{}")
-            if (!isSuccess(json)) throw Exception(json.optString("msg", "查询会员状态失败"))
+            if (!isSuccess(json)) throw Exception(json.optString("msg", uiText(ai.cjym.agentclaw.R.string.ui_failed_to_check_membership)))
             return json.optJSONObject("data") ?: JSONObject()
         }
     }
@@ -94,7 +96,7 @@ class PaymentApi(context: Context) {
         ).execute()
         response.use {
             val json = JSONObject(it.body?.string() ?: "{}")
-            if (!isSuccess(json)) throw Exception(json.optString("msg", "查询订单失败"))
+            if (!isSuccess(json)) throw Exception(json.optString("msg", uiText(ai.cjym.agentclaw.R.string.ui_failed_to_check_order)))
             return json.optJSONObject("data") ?: JSONObject()
         }
     }

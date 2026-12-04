@@ -1,5 +1,7 @@
 ﻿package ai.cjym.agentclaw.data.repository
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.inmo.core_common.utils.Logger
 import ai.inmo.core_common.utils.WifiNetworkMonitor
 import ai.cjym.agentclaw.R
@@ -59,11 +61,11 @@ class SyncedChatWsManager(
         private const val TAG = "SyncedChatWsManager"
         private const val TRACE_TAG = "ShellChatTrace"
         const val DEFAULT_SESSION_KEY = "agent:main:main"
-        private const val NEW_CHAT_TITLE = "新对话"
+        private val NEW_CHAT_TITLE: String get() = uiText(ai.cjym.agentclaw.R.string.ui_new_chat)
         private const val KIND_LOCAL_PENDING_PERSISTENT = "local_pending_persistent"
         private const val INITIAL_HISTORY_LIMIT = 50
         private const val PAGE_SIZE = 50
-        private const val RATE_LIMIT_FALLBACK_TEXT = "提问过于频繁，请稍后再试～"
+        private val RATE_LIMIT_FALLBACK_TEXT = uiText(ai.cjym.agentclaw.R.string.ui_too_many_requests_please_try_again_later)
         private const val IMAGE_MODE_MARKER = "[[OPENCLAW_IMAGE_MODE]]"
         private const val VIDEO_MODE_MARKER = "[[OPENCLAW_VIDEO_MODE]]"
 
@@ -567,13 +569,13 @@ class SyncedChatWsManager(
             Logger.e(TAG, "Video generation failed: ${t.message}")
             val userMsg = when {
                 t is java.net.SocketTimeoutException || t.message?.contains("timeout", ignoreCase = true) == true ->
-                    "视频生成超时，请稍后重试"
+                    uiText(ai.cjym.agentclaw.R.string.ui_video_generation_timed_out_please_try_again_later)
                 t.message?.contains("401", ignoreCase = true) == true ||
                     t.message?.contains("403", ignoreCase = true) == true ->
-                    "认证失败，请在设置中填写正确的 API Token"
+                    uiText(ai.cjym.agentclaw.R.string.ui_authentication_failed_enter_a_valid_api_token_in_settings)
                 t.message?.contains("HTTP 4", ignoreCase = true) == true ->
-                    "视频生成请求失败（${t.message}），请检查 Token 配置"
-                else -> t.message ?: "视频生成失败，请重试"
+                    uiText(ai.cjym.agentclaw.R.string.ui_video_request_failed_check_your_token_settings, t.message.orEmpty())
+                else -> t.message ?: uiText(ai.cjym.agentclaw.R.string.ui_video_generation_failed_please_try_again)
             }
             finishRunWithError(userMsg)
         }
@@ -599,7 +601,7 @@ class SyncedChatWsManager(
                 sessionKey = sessionKey,
                 runId = transportRunId
             )
-            _streamingToolChain.value = StreamingToolChain(pendingText = "正在处理图片，请稍候...")
+            _streamingToolChain.value = StreamingToolChain(pendingText = uiText(ai.cjym.agentclaw.R.string.ui_processing_image_please_wait))
 
             val content = runCatching { chatService.generateImageEdit(prompt, imageBase64) }
                 .recoverCatching { first ->
@@ -635,16 +637,16 @@ class SyncedChatWsManager(
             Logger.e(TAG, "Image edit failed: ${t.message}")
             val userMsg = when {
                 t is java.net.SocketTimeoutException || t.message?.contains("timeout", ignoreCase = true) == true ->
-                    "图片处理时间较长，请稍后重试"
+                    uiText(ai.cjym.agentclaw.R.string.ui_image_processing_is_taking_longer_than_expected_please_try)
                 t is java.net.SocketException || t.message?.contains("connection abort", ignoreCase = true) == true ||
                     t.message?.contains("connection reset", ignoreCase = true) == true ->
-                    "网络连接中断，图片可能已生成，请稍后重试"
+                    uiText(ai.cjym.agentclaw.R.string.ui_connection_lost_the_image_may_be_ready_please_try)
                 t.message?.contains("HTTP 4", ignoreCase = true) == true ->
-                    "图片生成请求失败，请稍后重试"
-                t.message?.contains("返回格式不是 JSON", ignoreCase = true) == true ||
-                    t.message?.contains("接口被拦截", ignoreCase = true) == true ->
-                    "图生图接口返回异常，请稍后重试"
-                else -> t.message ?: "图片生成失败，请重试"
+                    uiText(ai.cjym.agentclaw.R.string.ui_image_generation_request_failed_please_try_again_later)
+                t.message?.contains(uiText(ai.cjym.agentclaw.R.string.ui_response_is_not_json), ignoreCase = true) == true ||
+                    t.message?.contains(uiText(ai.cjym.agentclaw.R.string.ui_request_blocked), ignoreCase = true) == true ->
+                    uiText(ai.cjym.agentclaw.R.string.ui_image_editing_returned_an_error_please_try_again_later)
+                else -> t.message ?: uiText(ai.cjym.agentclaw.R.string.ui_image_generation_failed_please_try_again)
             }
             finishRunWithError(userMsg)
         }
@@ -718,13 +720,13 @@ class SyncedChatWsManager(
             Logger.e(TAG, "REST fallback failed: ${t.message}")
             val userMsg = when {
                 t is java.net.SocketTimeoutException || t.message?.contains("timeout", ignoreCase = true) == true ->
-                    "请求超时，服务器响应较慢，请稍后重试"
+                    uiText(ai.cjym.agentclaw.R.string.ui_request_timed_out_the_server_is_responding_slowly_please)
                 t.message?.contains("401", ignoreCase = true) == true ||
                 t.message?.contains("403", ignoreCase = true) == true ->
-                    "认证失败，请在设置中填写正确的 API Token"
+                    uiText(ai.cjym.agentclaw.R.string.ui_authentication_failed_enter_a_valid_api_token_in_settings)
                 t.message?.contains("HTTP 4", ignoreCase = true) == true ->
-                    "请求失败（${t.message}），请检查 Token 配置"
-                else -> t.message ?: "请求失败，请重试"
+                    uiText(ai.cjym.agentclaw.R.string.ui_request_failed_check_your_token_settings, t.message.orEmpty())
+                else -> t.message ?: uiText(ai.cjym.agentclaw.R.string.ui_request_failed_please_try_again)
             }
             finishRunWithSyntheticAssistantReply(
                 sessionKey = sessionKey,
@@ -1888,31 +1890,31 @@ class SyncedChatWsManager(
         fun argString(key: String): String = args[key]?.toString().orEmpty()
 
         return when (resolvedName) {
-            "exec" -> "执行: ${truncate(argString("command"), 60)}"
-            "process" -> "进程: ${argString("action")}"
-            "read" -> "读取: ${basename(argString("path"))}"
-            "write" -> "写入: ${basename(argString("path"))}"
-            "edit" -> "编辑: ${basename(argString("path"))}"
-            "apply_patch" -> "应用补丁"
-            "web_fetch" -> "抓取: ${truncate(argString("url"), 50)}"
-            "web_search" -> "搜索: ${truncate(argString("query"), 40)}"
-            "image" -> "分析图片"
-            "pdf" -> "分析 PDF"
-            "tts" -> "文字转语音"
-            "message" -> "发送消息: ${argString("action").ifBlank { "send" }}"
-            "sessions_send" -> "发送到会话: ${truncate(argString("target"), 30)}"
-            "sessions_spawn" -> "创建会话"
-            "sessions_list" -> "列出会话"
-            "sessions_history" -> "获取历史记录"
-            "nodes" -> "设备: ${argString("action")}"
-            "cron" -> "定时任务: ${argString("action")}"
-            "memory_search" -> "搜索记忆: ${truncate(argString("query"), 30)}"
-            "memory_get" -> "读取记忆: ${basename(argString("path"))}"
-            "gateway" -> "网关: ${argString("action")}"
-            "browser" -> "浏览器: ${argString("action")}"
-            "canvas" -> "画布绘制"
-            "agents_list" -> "列出代理"
-            "subagents" -> "子代理: ${argString("action")}"
+            "exec" -> uiText(ai.cjym.agentclaw.R.string.ui_run, truncate(argString("command"), 60))
+            "process" -> uiText(ai.cjym.agentclaw.R.string.ui_process, argString("action"))
+            "read" -> uiText(ai.cjym.agentclaw.R.string.ui_read, basename(argString("path")))
+            "write" -> uiText(ai.cjym.agentclaw.R.string.ui_write, basename(argString("path")))
+            "edit" -> uiText(ai.cjym.agentclaw.R.string.ui_edit, basename(argString("path")))
+            "apply_patch" -> uiText(ai.cjym.agentclaw.R.string.ui_apply_patch)
+            "web_fetch" -> uiText(ai.cjym.agentclaw.R.string.ui_fetch, truncate(argString("url"), 50))
+            "web_search" -> uiText(ai.cjym.agentclaw.R.string.ui_search, truncate(argString("query"), 40))
+            "image" -> uiText(ai.cjym.agentclaw.R.string.ui_analyze_image)
+            "pdf" -> uiText(ai.cjym.agentclaw.R.string.ui_analyze_pdf)
+            "tts" -> uiText(ai.cjym.agentclaw.R.string.ui_text_to_speech)
+            "message" -> uiText(ai.cjym.agentclaw.R.string.ui_send_message, argString("action").ifBlank { "send" })
+            "sessions_send" -> uiText(ai.cjym.agentclaw.R.string.ui_send_to_session, truncate(argString("target"), 30))
+            "sessions_spawn" -> uiText(ai.cjym.agentclaw.R.string.ui_create_session)
+            "sessions_list" -> uiText(ai.cjym.agentclaw.R.string.ui_list_sessions)
+            "sessions_history" -> uiText(ai.cjym.agentclaw.R.string.ui_get_history)
+            "nodes" -> uiText(ai.cjym.agentclaw.R.string.ui_device, argString("action"))
+            "cron" -> uiText(ai.cjym.agentclaw.R.string.ui_scheduled_task, argString("action"))
+            "memory_search" -> uiText(ai.cjym.agentclaw.R.string.ui_search_memory, truncate(argString("query"), 30))
+            "memory_get" -> uiText(ai.cjym.agentclaw.R.string.ui_read_memory, basename(argString("path")))
+            "gateway" -> uiText(ai.cjym.agentclaw.R.string.ui_gateway, argString("action"))
+            "browser" -> uiText(ai.cjym.agentclaw.R.string.ui_browser, argString("action"))
+            "canvas" -> uiText(ai.cjym.agentclaw.R.string.ui_draw_on_canvas)
+            "agents_list" -> uiText(ai.cjym.agentclaw.R.string.ui_list_agents)
+            "subagents" -> uiText(ai.cjym.agentclaw.R.string.ui_subagent, argString("action"))
             else -> resolvedFallback ?: resolvedName
         }
     }

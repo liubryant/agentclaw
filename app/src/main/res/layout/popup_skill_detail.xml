@@ -81,7 +81,7 @@
             android:layout_marginTop="10dp"
             android:layout_weight="1"
             android:gravity="top|start"
-            android:text="这里是技能详细介绍内容"
+            android:text="@string/ui_skill_details_appear_here"
             android:textColor="#555555"
             android:textSize="24px" />
 
@@ -91,7 +91,7 @@
             android:layout_height="wrap_content"
             android:visibility="gone"
             android:layout_marginTop="16dp"
-            android:text="当前状态：已开启"
+            android:text="@string/ui_status_enabled"
             android:textColor="#666666"
             android:textSize="24px" />
     </LinearLayout>

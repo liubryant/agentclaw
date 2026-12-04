@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.cjym.agentclaw.constants.AppConstants
 import ai.cjym.agentclaw.data.repository.AuthService
 import ai.cjym.agentclaw.databinding.ActivityVipBinding
@@ -76,7 +78,7 @@ class VipActivity : AppCompatActivity() {
     private var memberActive = false
     private var memberStatusLoaded = false
 
-    private val badgeTexts = listOf("限时特惠", "超值特惠", "80%用户选择")
+    private val badgeTexts = listOf(uiText(ai.cjym.agentclaw.R.string.ui_limited_time_offer), uiText(ai.cjym.agentclaw.R.string.ui_special_offer), uiText(ai.cjym.agentclaw.R.string.ui_chosen_by_80_of_users))
     private val badgeStartColors = listOf(
         Color.parseColor("#9C27B0"),
         Color.parseColor("#FFB300"),
@@ -347,7 +349,7 @@ class VipActivity : AppCompatActivity() {
 
         // Name
         val nameView = TextView(this).apply {
-            text = product.name
+            text = product.displayName
             textSize = 12f
             gravity = Gravity.CENTER
             maxLines = 2
@@ -364,7 +366,7 @@ class VipActivity : AppCompatActivity() {
         var descView: TextView? = null
         if (product.description.isNotBlank()) {
             descView = TextView(this).apply {
-                text = product.description
+                text = product.displayDescription
                 textSize = 10f
                 gravity = Gravity.CENTER
                 maxLines = 2
@@ -528,7 +530,7 @@ class VipActivity : AppCompatActivity() {
                     gravity = Gravity.CENTER
                 }
                 val name = TextView(this).apply {
-                    text = product.name
+                    text = product.displayName
                     textSize = 13f
                     setTypeface(typeface, Typeface.BOLD)
                     setTextColor(Color.WHITE)
@@ -549,7 +551,7 @@ class VipActivity : AppCompatActivity() {
                 card.addView(price, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
                 if (product.description.isNotBlank()) {
                     card.addView(TextView(this).apply {
-                    text = product.description
+                    text = product.displayDescription
                     textSize = 10f
                     maxLines = 1
                     ellipsize = TextUtils.TruncateAt.END
@@ -706,7 +708,7 @@ class VipActivity : AppCompatActivity() {
                 }
             }.onFailure { e ->
                 setPayEnabled(true)
-                binding.vipStatus.text = e.message ?: "创建订单失败"
+                binding.vipStatus.text = e.message ?: uiText(ai.cjym.agentclaw.R.string.ui_failed_to_create_order)
             }
         }
     }

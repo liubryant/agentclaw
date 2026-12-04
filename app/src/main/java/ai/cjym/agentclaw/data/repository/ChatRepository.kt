@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.data.repository
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.cjym.agentclaw.data.local.db.AppDatabase
 import ai.cjym.agentclaw.data.local.db.ChatMessageEntity
 import ai.cjym.agentclaw.data.local.db.ChatSessionEntity
@@ -111,6 +113,6 @@ class ChatRepository(context: Context) {
     }
 
     companion object {
-        const val NEW_CHAT_TITLE = "新对话"
+        val NEW_CHAT_TITLE: String get() = uiText(ai.cjym.agentclaw.R.string.ui_new_chat)
     }
 }

@@ -74,7 +74,7 @@
         android:layout_marginStart="4dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:padding="8dp"
-        android:text="预览"
+        android:text="@string/ui_preview"
         android:textColor="@color/brand_primary"
         android:textSize="11sp"
         android:fontFamily="@font/misans_normal" />
@@ -87,7 +87,7 @@
         android:layout_marginStart="4dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:padding="8dp"
-        android:text="分享"
+        android:text="@string/ui_share"
         android:textColor="@color/brand_primary"
         android:textSize="11sp"
         android:fontFamily="@font/misans_normal" />

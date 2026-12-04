@@ -532,4 +532,50 @@
     <string name="vip_login_code_sent">验证码已发送</string>
     <string name="vip_login_send_failed">发送失败</string>
     <string name="vip_login_failed">登录失败</string>
+    <string name="avatar_title">AI数字人 LILY</string>
+    <string name="avatar_subtitle">和 Lily 自然对话</string>
+    <string name="bottom_avatar">智能体</string>
+    <string name="app_name">Agent智能体生活助手</string>
+    <string name="shortcut_instant_chat_short">对话数字人AI</string>
+    <string name="shortcut_instant_chat_long">对话数字人AI</string>
+    <string name="shortcut_ai_image_short">一键AI生图</string>
+    <string name="shortcut_ai_image_long">一键AI生图</string>
+    <string name="shell_top_notice_no_network">无网络，请检查连接</string>
+    <string name="agentclaw_docs_subtitle">文件与分享</string>
+    <string name="nav_ideas_subtitle">提示词模板</string>
+    <string name="nav_settings_subtitle">技能和关于</string>
+    <string name="nav_account_subtitle">账号管理</string>
+    <string name="login_agreement_prefix">我已阅读并同意</string>
+    <string name="login_agreement_required">请先阅读并勾选同意《用户协议》和《隐私政策》</string>
+    <string name="rate_limit_fallback_tip">提问过于频繁，请稍后再试～</string>
+    <string name="api_call_quota_exhausted">今日【AgentClaw】功能的 API 调用额度已耗尽，请明天再来试试吧~</string>
+    <string name="content_generation_timed_out">生成内容超时，请稍后重试</string>
+<string name="login_agreement_text">我已阅读并同意<annotation user_agreement="user_agreement">《用户协议》</annotation>和<annotation privacy_policy="privacy_policy">《隐私政策》</annotation></string>
+    <string name="chat_generated_image">生成的图片</string>
+    <string name="chat_image_loading">正在加载图片…</string>
+    <string name="chat_image_load_failed">图片加载失败</string>
+    <string name="chat_image_downloaded">图片已保存到 Downloads/AgentClaw</string>
+    <string name="chat_image_download_failed">图片保存失败</string>
+<string-array name="chat_agent_tool_statuses">
+        <item>@string/chat_calling_tool</item>
+        <item>@string/chat_agent_calling_skill</item>
+        <item>@string/chat_agent_selecting_tool</item>
+        <item>@string/chat_agent_searching</item>
+        <item>@string/chat_agent_querying</item>
+        <item>@string/chat_agent_analyzing</item>
+        <item>@string/chat_agent_verifying</item>
+        <item>@string/chat_agent_generating</item>
+    </string-array>
+
+<string-array name="chat_agent_thinking_statuses">
+        <item>@string/chat_thinking</item>
+        <item>@string/chat_agent_understanding</item>
+        <item>@string/chat_agent_planning</item>
+        <item>@string/chat_agent_calling_skill</item>
+        <item>@string/chat_agent_searching</item>
+        <item>@string/chat_agent_querying</item>
+        <item>@string/chat_agent_analyzing</item>
+        <item>@string/chat_agent_generating</item>
+    </string-array>
+
 </resources>

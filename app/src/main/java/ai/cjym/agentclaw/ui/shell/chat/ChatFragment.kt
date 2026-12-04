@@ -1,5 +1,7 @@
 ﻿package ai.cjym.agentclaw.ui.shell.chat
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.inmo.core_common.utils.Logger
 import android.content.ContentValues
 import android.content.Context
@@ -122,7 +124,7 @@ class ChatFragment : BaseBindingFragment<FragmentShellChatBinding>(FragmentShell
         if (granted) {
             launchCamera()
         } else {
-            Toast.makeText(requireContext(), "需要相机权限才能拍照", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), uiText(ai.cjym.agentclaw.R.string.ui_camera_permission_is_required_to_take_photos), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -598,7 +600,7 @@ class ChatFragment : BaseBindingFragment<FragmentShellChatBinding>(FragmentShell
         val fallbackIntent = Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)
         val opened = tryStartActivity(openFolderIntent) || tryStartActivity(fallbackIntent)
         if (!opened) {
-            Toast.makeText(requireContext(), "No file manager available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), uiText(ai.cjym.agentclaw.R.string.ui_no_file_manager_available), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -798,13 +800,13 @@ class ChatFragment : BaseBindingFragment<FragmentShellChatBinding>(FragmentShell
             val uri = existingUri ?: context.contentResolver.insert(
                 MediaStore.Downloads.EXTERNAL_CONTENT_URI,
                 values
-            ) ?: error("Unable to create generated file in Downloads")
+            ) ?: error(uiText(ai.cjym.agentclaw.R.string.ui_unable_to_create_generated_file_in_downloads))
             if (existingUri != null) {
                 context.contentResolver.update(uri, values, null, null)
             }
             context.contentResolver.openOutputStream(uri, "wt")?.use { output ->
                 output.write(bytes)
-            } ?: error("Unable to write generated file")
+            } ?: error(uiText(ai.cjym.agentclaw.R.string.ui_unable_to_write_generated_file))
             uri.toString()
         } else {
             @Suppress("DEPRECATION")

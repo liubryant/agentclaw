@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.service.node
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -50,7 +52,7 @@ class NodeForegroundService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startForeground(NOTIFICATION_ID, buildNotification("Node connected"))
+        startForeground(NOTIFICATION_ID, buildNotification(uiText(ai.cjym.agentclaw.R.string.ui_node_connected)))
         if (isRunning) return START_STICKY
         isRunning = true
         instance = this
@@ -87,8 +89,8 @@ class NodeForegroundService : Service() {
 
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(CHANNEL_ID, "OpenClaw Node", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Keeps the OpenClaw Node connected in the background"
+            val channel = NotificationChannel(CHANNEL_ID, uiText(ai.cjym.agentclaw.R.string.ui_openclaw_node), NotificationManager.IMPORTANCE_LOW).apply {
+                description = uiText(ai.cjym.agentclaw.R.string.ui_node_background_description)
             }
             val manager = getSystemService(NotificationManager::class.java) as NotificationManager
             manager.createNotificationChannel(channel)
@@ -99,7 +101,7 @@ class NodeForegroundService : Service() {
         val intent = Intent(this, MainActivity::class.java)
         val pendingIntent = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(this, CHANNEL_ID) else @Suppress("DEPRECATION") Notification.Builder(this)
-        builder.setContentTitle("OpenClaw Node").setContentText(text).setSmallIcon(android.R.drawable.ic_menu_compass).setContentIntent(pendingIntent).setOngoing(true)
+        builder.setContentTitle(uiText(ai.cjym.agentclaw.R.string.ui_openclaw_node)).setContentText(text).setSmallIcon(android.R.drawable.ic_menu_compass).setContentIntent(pendingIntent).setOngoing(true)
         if (startTime > 0) { builder.setWhen(startTime); builder.setShowWhen(true); builder.setUsesChronometer(true) }
         return builder.build()
     }

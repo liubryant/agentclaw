@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.ui.shell.chat
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.cjym.agentclaw.R
 import ai.cjym.agentclaw.databinding.DialogExportedFilesBinding
 import ai.cjym.agentclaw.databinding.ItemExportedFileBinding
@@ -122,7 +124,7 @@ class ExportedFilesDialogFragment : DialogFragment() {
         try {
             startActivity(intent)
         } catch (e: ActivityNotFoundException) {
-            Toast.makeText(requireContext(), "没有可以打开此文件的应用", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), uiText(ai.cjym.agentclaw.R.string.ui_no_app_can_open_this_file), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -133,7 +135,7 @@ class ExportedFilesDialogFragment : DialogFragment() {
             putExtra(Intent.EXTRA_STREAM, item.contentUri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        startActivity(Intent.createChooser(intent, "分享 ${item.name}"))
+        startActivity(Intent.createChooser(intent, uiText(ai.cjym.agentclaw.R.string.ui_share_60e88b, item.name)))
     }
 
     // ───────────────────────── query ─────────────────────────
@@ -177,7 +179,7 @@ class ExportedFilesDialogFragment : DialogFragment() {
                 result.add(
                     ExportedFileItem(
                         id = id,
-                        name = it.getString(nameCol) ?: "未知文件",
+                        name = it.getString(nameCol) ?: uiText(ai.cjym.agentclaw.R.string.ui_unknown_file),
                         size = it.getLong(sizeCol),
                         dateModified = it.getLong(dateCol) * 1000L,
                         mimeType = it.getString(mimeCol),

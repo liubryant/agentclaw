@@ -1,5 +1,7 @@
 ﻿package ai.cjym.agentclaw.data.repository
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.cjym.agentclaw.data.local.prefs.PreferencesManager
 import ai.cjym.agentclaw.data.remote.api.NetworkModule
 import ai.cjym.agentclaw.domain.model.ChatMessage
@@ -84,7 +86,7 @@ class ChatService(private val context: Context) {
         }
         val payload = JSONObject().apply {
             put("model", requestModel)
-            put("stream", false)
+            put("stream", !hasImageModeMarker && !hasVideoModeMarker)
             if (hasVideoModeMarker) {
                 put("responseMode", "video_only")
             }
@@ -127,6 +129,7 @@ class ChatService(private val context: Context) {
             .url(url)
             .post(payload.toString().toRequestBody("application/json".toMediaType()))
             .header("Content-Type", "application/json")
+            .header("Accept", "text/event-stream, application/json")
             .apply {
                 if (!token.isNullOrBlank()) header("Authorization", "Bearer $token")
             }
@@ -134,7 +137,7 @@ class ChatService(private val context: Context) {
 
         Logger.d(
             TAG,
-            "agentclaw REQ_CHAT_COMPLETIONS url=$url, model=$requestModel, stream=false, imageRoute=${requestModel == "glm-image"}, messageCount=${messages.size}, tokenPresent=${!token.isNullOrBlank()}, payload=${payload.toString().take(500)}"
+            "agentclaw REQ_CHAT_COMPLETIONS url=$url, model=$requestModel, stream=${!hasImageModeMarker && !hasVideoModeMarker}, imageRoute=${requestModel == "glm-image"}, messageCount=${messages.size}, tokenPresent=${!token.isNullOrBlank()}, payload=${payload.toString().take(500)}"
         )
 
         val httpClient = when {
@@ -157,12 +160,13 @@ class ChatService(private val context: Context) {
                         throw IOException(resolveGatewayErrorMessage(errBody, it.code))
                     }
                     Logger.d(TAG, "agentclaw RESP_CHAT_COMPLETIONS_OK code=${it.code}, url=$url")
-                    val bodyText = it.body?.string() ?: throw IOException("Empty response body")
-                    Logger.d(
-                        TAG,
-                        "agentclaw RESP_CHAT_COMPLETIONS_BODY url=$url, len=${bodyText.length}, body=${bodyText.take(2000)}"
-                    )
-                    parseNonStreamJson(bodyText) { chunk -> trySend(chunk).isSuccess }
+                    val body = it.body ?: throw IOException("Empty response body")
+                    if (body.contentType()?.subtype.equals("event-stream", ignoreCase = true)) {
+                        parseSse(body.source()) { chunk -> send(chunk) }
+                    } else {
+                        // Match iOS: accept older endpoints that still return a complete JSON response.
+                        parseNonStreamJson(body.string()) { chunk -> send(chunk) }
+                    }
                 }
                 close()
             } catch (t: Throwable) {
@@ -225,7 +229,7 @@ class ChatService(private val context: Context) {
     ): String = withContext(Dispatchers.IO) {
         val cleanPrompt = prompt.trim()
         if (cleanPrompt.isBlank()) {
-            throw IOException("视频描述不能为空")
+            throw IOException(uiText(ai.cjym.agentclaw.R.string.ui_enter_a_video_description))
         }
         val safety = ContentSafetyGuard.evaluate(cleanPrompt, ContentSafetyGuard.Surface.VIDEO_PROMPT)
         if (!safety.allowed) {
@@ -250,9 +254,9 @@ class ChatService(private val context: Context) {
 
         val taskId = submitted.optString("id").trim()
         if (taskId.isBlank()) {
-            throw IOException("视频任务提交失败：未返回任务 ID")
+            throw IOException(uiText(ai.cjym.agentclaw.R.string.ui_video_submission_failed_no_task_id_returned))
         }
-        onStatus("视频生成任务已提交，任务ID：$taskId")
+        onStatus(uiText(ai.cjym.agentclaw.R.string.ui_video_submitted_task_id, taskId))
 
         var latest = submitted;
         val deadline = System.currentTimeMillis() + VIDEO_POLL_TIMEOUT_MS
@@ -268,10 +272,10 @@ class ChatService(private val context: Context) {
                 status.equals("CANCELED", ignoreCase = true) ||
                 status.equals("CANCELLED", ignoreCase = true)
             ) {
-                throw IOException("视频生成失败：$status")
+                throw IOException(uiText(ai.cjym.agentclaw.R.string.ui_video_generation_failed, status))
             }
 
-            onStatus("视频生成中，请稍候...\n任务ID：$taskId\n状态：$status")
+            onStatus(uiText(ai.cjym.agentclaw.R.string.ui_generating_video_please_wait_task_id_status, taskId, status))
             delay(VIDEO_POLL_INTERVAL_MS)
             latest = executeJson(
                 request = Request.Builder()
@@ -282,7 +286,7 @@ class ChatService(private val context: Context) {
             )
         }
 
-        throw SocketTimeoutException("视频生成时间较长，请稍后再试。任务ID：$taskId")
+        throw SocketTimeoutException(uiText(ai.cjym.agentclaw.R.string.ui_video_generation_is_taking_longer_than_expected_please_try, taskId))
     }
 
     suspend fun generateImageEdit(
@@ -290,8 +294,8 @@ class ChatService(private val context: Context) {
         imageBase64: String
     ): String = withContext(Dispatchers.IO) {
         val cleanPrompt = prompt.trim()
-        if (cleanPrompt.isBlank()) throw IOException("图片编辑描述不能为空")
-        if (imageBase64.isBlank()) throw IOException("请选择要编辑的图片")
+        if (cleanPrompt.isBlank()) throw IOException(uiText(ai.cjym.agentclaw.R.string.ui_enter_an_image_editing_description))
+        if (imageBase64.isBlank()) throw IOException(uiText(ai.cjym.agentclaw.R.string.ui_select_an_image_to_edit))
         val safety = ContentSafetyGuard.evaluate(cleanPrompt, ContentSafetyGuard.Surface.IMAGE_PROMPT)
         if (!safety.allowed) {
             throw IOException(safety.userMessage)
@@ -314,7 +318,7 @@ class ChatService(private val context: Context) {
                 .build()
         )
         val imageUrl = extractFirstGeneratedImageUrl(result)
-        if (imageUrl.isNullOrBlank()) throw IOException("图片生成完成，但未返回可展示的图片地址")
+        if (imageUrl.isNullOrBlank()) throw IOException(uiText(ai.cjym.agentclaw.R.string.ui_image_generated_but_no_displayable_image_url_was_returned))
         buildImageMessageContent(cleanPrompt, imageUrl)
     }
 
@@ -366,9 +370,9 @@ class ChatService(private val context: Context) {
                 val trimmed = bodyText.trimStart { it.isWhitespace() || it == '﻿' }
                 if (!trimmed.startsWith("{")) {
                     val hint = if (trimmed.startsWith("<", ignoreCase = true)) {
-                        "接口被拦截或未部署"
+                        uiText(ai.cjym.agentclaw.R.string.ui_endpoint_blocked_or_unavailable)
                     } else {
-                        "图生图接口返回格式不是 JSON"
+                        uiText(ai.cjym.agentclaw.R.string.ui_image_editing_response_is_not_json)
                     }
                     throw IOException("$hint：${trimmed.take(80)}")
                 }
@@ -468,26 +472,33 @@ class ChatService(private val context: Context) {
         }
     }
 
-    private fun parseSse(source: BufferedSource, onChunk: (String) -> Unit) {
+    private suspend fun parseSse(source: BufferedSource, onChunk: suspend (String) -> Unit) {
+        var finished = false
         while (!source.exhausted()) {
-            val rawLine = source.readUtf8Line() ?: break
-            val line = rawLine.trim()
-            if (line.isEmpty() || line.startsWith(":")) continue
-            if (!line.startsWith("data: ")) continue
-            val data = line.removePrefix("data: ").trim()
-            if (data == "[DONE]") break
-            runCatching {
-                val json = JSONObject(data)
-                val choices = json.optJSONArray("choices") ?: return@runCatching
-                if (choices.length() == 0) return@runCatching
-                val delta = choices.getJSONObject(0).optJSONObject("delta") ?: return@runCatching
-                val content = delta.optString("content")
-                if (content.isNotEmpty()) onChunk(content)
+            val line = source.readUtf8Line() ?: break
+            if (!line.startsWith("data:")) continue
+            val data = line.removePrefix("data:").trim()
+            if (data.isEmpty()) continue
+            if (data == "[DONE]") {
+                finished = true
+                break
+            }
+            val json = JSONObject(data)
+            json.optJSONObject("error")?.let { error ->
+                throw IOException(error.optString("message").ifBlank { "Generation failed" })
+            }
+            val first = json.optJSONArray("choices")?.optJSONObject(0) ?: continue
+            val delta = first.optJSONObject("delta")
+            val content = delta?.opt("content") as? String
+            if (!content.isNullOrEmpty()) onChunk(content)
+            if (!first.isNull("finish_reason") && first.optString("finish_reason").isNotBlank()) {
+                finished = true
             }
         }
+        if (!finished) throw IOException("Connection interrupted before the response completed")
     }
 
-    private fun parseNonStreamJson(body: String, onChunk: (String) -> Unit) {
+    private suspend fun parseNonStreamJson(body: String, onChunk: suspend (String) -> Unit) {
         runCatching {
             val json = JSONObject(body)
             val choices = json.optJSONArray("choices") ?: return@runCatching

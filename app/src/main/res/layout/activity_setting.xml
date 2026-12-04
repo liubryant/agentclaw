@@ -326,7 +326,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="开通会员"
+                                android:text="@string/ui_get_membership"
                                 android:textColor="#222222"
                                 android:textSize="14sp" />
 

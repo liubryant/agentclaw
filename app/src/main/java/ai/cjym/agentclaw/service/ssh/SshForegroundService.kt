@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.service.ssh
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -66,10 +68,10 @@ class SshForegroundService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val port = intent?.getIntExtra(EXTRA_PORT, 8022) ?: 8022
         currentPort = port
-        startForeground(NOTIFICATION_ID, buildNotification("SSH not available"))
+        startForeground(NOTIFICATION_ID, buildNotification(uiText(ai.cjym.agentclaw.R.string.ui_ssh_unavailable)))
         // proot removed — sshd cannot run without the Linux container
         isRunning = false
-        updateNotification("SSH not available (Linux VM removed)")
+        updateNotification(uiText(ai.cjym.agentclaw.R.string.ui_ssh_vm_unavailable))
         stopSelf()
         return START_NOT_STICKY
     }
@@ -86,7 +88,7 @@ class SshForegroundService : Service() {
                 "AgentClaw SSH",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "SSH server status"
+                description = uiText(ai.cjym.agentclaw.R.string.ui_ssh_status)
             }
             val manager = getSystemService(NotificationManager::class.java) as NotificationManager
             manager.createNotificationChannel(channel)

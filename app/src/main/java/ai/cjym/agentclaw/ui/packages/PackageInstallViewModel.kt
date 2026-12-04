@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.ui.packages
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.inmo.core_common.ui.viewModel.BaseViewModel
 import ai.cjym.agentclaw.data.repository.TerminalSessionManager
 import ai.cjym.agentclaw.di.AppGraph
@@ -43,13 +45,13 @@ class PackageInstallViewModel(context: Context) : BaseViewModel() {
         val marker = if (uninstall) selected.uninstallSentinel else selected.completionSentinel
         sessionManager.start(
             TerminalSessionSpec(
-                title = if (uninstall) "Uninstall ${selected.name}" else "Install ${selected.name}",
+                title = if (uninstall) uiText(ai.cjym.agentclaw.R.string.ui_uninstall_package, selected.name) else uiText(ai.cjym.agentclaw.R.string.ui_install_package, selected.name),
                 subtitle = selected.description,
                 command = command,
                 mode = TerminalExecutionMode.INSTALL,
                 completionMarkers = listOf(marker),
                 finishOnExit = true,
-                preamble = "${if (uninstall) "Removing" else "Installing"} ${selected.name}...\n\n"
+                preamble = if (uninstall) uiText(ai.cjym.agentclaw.R.string.ui_removing_package, selected.name) else uiText(ai.cjym.agentclaw.R.string.ui_installing_package, selected.name)
             )
         )
     }

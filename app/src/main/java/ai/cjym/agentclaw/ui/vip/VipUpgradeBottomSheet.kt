@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.ui.vip
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.cjym.agentclaw.R
 import ai.cjym.agentclaw.VipActivity
 import ai.cjym.agentclaw.quota.QuotaManager
@@ -35,13 +37,13 @@ class VipUpgradeBottomSheet : BottomSheetDialogFragment() {
         val imageLimit = QuotaManager.freeImageLimit(ctx)
 
         view.requireView<TextView>(R.id.upgrade_title).text = when (quotaType) {
-            QuotaType.VIDEO -> "今日视频次数已用完"
-            QuotaType.IMAGE -> "今日图片次数已用完"
-            QuotaType.AGENT_CHAT -> "免费问答次数已用完"
+            QuotaType.VIDEO -> uiText(ai.cjym.agentclaw.R.string.ui_daily_video_limit_reached)
+            QuotaType.IMAGE -> uiText(ai.cjym.agentclaw.R.string.ui_daily_image_limit_reached)
+            QuotaType.AGENT_CHAT -> uiText(ai.cjym.agentclaw.R.string.ui_free_chat_limit_reached)
         }
         if (quotaType == QuotaType.AGENT_CHAT) {
             view.requireView<TextView>(R.id.upgrade_subtitle).text =
-                "开通会员，和 AI 智能体无限畅聊"
+                uiText(ai.cjym.agentclaw.R.string.ui_get_membership_for_unlimited_ai_chats)
             view.requireView<View>(R.id.quota_cards_container).visibility = View.GONE
         }
 
@@ -55,8 +57,8 @@ class VipUpgradeBottomSheet : BottomSheetDialogFragment() {
             val barWidth = (parentWidth * videoRatio).toInt().coerceAtLeast(if (videoRatio > 0f) 8 else 0)
             videoBarView.layoutParams = FrameLayout.LayoutParams(barWidth, FrameLayout.LayoutParams.MATCH_PARENT)
         }
-        view.requireView<TextView>(R.id.quota_video_free_limit).text = "${QuotaManager.freeVideoLimit(ctx)}次/天"
-        view.requireView<TextView>(R.id.quota_video_vip_limit).text = "${QuotaManager.vipVideoLimit(ctx)}次/天"
+        view.requireView<TextView>(R.id.quota_video_free_limit).text = uiText(ai.cjym.agentclaw.R.string.ui_videos_day, QuotaManager.freeVideoLimit(ctx))
+        view.requireView<TextView>(R.id.quota_video_vip_limit).text = uiText(ai.cjym.agentclaw.R.string.ui_videos_day, QuotaManager.vipVideoLimit(ctx))
 
         // Quota bar & text for image
         val imageBarView = view.requireView<View>(R.id.quota_image_bar)
@@ -68,8 +70,8 @@ class VipUpgradeBottomSheet : BottomSheetDialogFragment() {
             val barWidth = (parentWidth * imageRatio).toInt().coerceAtLeast(if (imageRatio > 0f) 8 else 0)
             imageBarView.layoutParams = FrameLayout.LayoutParams(barWidth, FrameLayout.LayoutParams.MATCH_PARENT)
         }
-        view.requireView<TextView>(R.id.quota_image_free_limit).text = "${QuotaManager.freeImageLimit(ctx)}张/天"
-        view.requireView<TextView>(R.id.quota_image_vip_limit).text = "${QuotaManager.vipImageLimit(ctx)}张/天"
+        view.requireView<TextView>(R.id.quota_image_free_limit).text = uiText(ai.cjym.agentclaw.R.string.ui_images_day, QuotaManager.freeImageLimit(ctx))
+        view.requireView<TextView>(R.id.quota_image_vip_limit).text = uiText(ai.cjym.agentclaw.R.string.ui_images_day, QuotaManager.vipImageLimit(ctx))
 
         view.requireView<Button>(R.id.upgrade_button).setOnClickListener {
             dismiss()

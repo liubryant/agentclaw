@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.ui.profile
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.cjym.agentclaw.BuildConfig
 import ai.cjym.agentclaw.R
 import ai.cjym.agentclaw.constants.AppConstants
@@ -70,7 +72,7 @@ class ProfileFragment : BaseBindingFragment<FragmentProfileBinding>(FragmentProf
         startActivity(
             LegalWebActivity.createIntent(
                 requireContext(),
-                "客服反馈",
+                uiText(ai.cjym.agentclaw.R.string.ui_help_feedback),
                 "https://www.cjym123.cn/feedback_agentclaw.html"
             )
         )
@@ -78,10 +80,10 @@ class ProfileFragment : BaseBindingFragment<FragmentProfileBinding>(FragmentProf
 
     private fun openAppStore() {
         AlertDialog.Builder(requireContext())
-            .setTitle("给我们评分")
-            .setMessage("感谢您的支持！进入应用商店后，请找到「评分」或「写评价」按钮为我们打分，您的评价对我们非常重要。")
-            .setPositiveButton("前往评分") { _, _ -> launchStoreRating() }
-            .setNegativeButton("取消", null)
+            .setTitle(uiText(ai.cjym.agentclaw.R.string.ui_rate_us))
+            .setMessage(uiText(ai.cjym.agentclaw.R.string.ui_thank_you_for_your_support_find_rate_or_write))
+            .setPositiveButton(uiText(ai.cjym.agentclaw.R.string.ui_rate_now)) { _, _ -> launchStoreRating() }
+            .setNegativeButton(uiText(ai.cjym.agentclaw.R.string.ui_cancel), null)
             .show()
     }
 
@@ -117,10 +119,10 @@ class ProfileFragment : BaseBindingFragment<FragmentProfileBinding>(FragmentProf
         val prefs = AppGraph.preferences
         if (!prefs.isLoggedIn) return
         AlertDialog.Builder(requireContext())
-            .setTitle("退出登录")
-            .setMessage("确认退出当前登录账号？")
-            .setPositiveButton("退出") { _, _ -> doLogout() }
-            .setNegativeButton("取消", null)
+            .setTitle(uiText(ai.cjym.agentclaw.R.string.ui_sign_out))
+            .setMessage(uiText(ai.cjym.agentclaw.R.string.ui_sign_out_of_your_current_account))
+            .setPositiveButton(uiText(ai.cjym.agentclaw.R.string.ui_sign_out_b1e6ad)) { _, _ -> doLogout() }
+            .setNegativeButton(uiText(ai.cjym.agentclaw.R.string.ui_cancel), null)
             .show()
     }
 

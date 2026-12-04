@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.service.capture
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -132,10 +134,10 @@ class ScreenCaptureService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Screen Recording",
+                uiText(ai.cjym.agentclaw.R.string.ui_screen_recording),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Screen recording in progress"
+                description = uiText(ai.cjym.agentclaw.R.string.ui_screen_recording_description)
             }
             val manager = getSystemService(NotificationManager::class.java) as NotificationManager
             manager.createNotificationChannel(channel)
@@ -145,15 +147,15 @@ class ScreenCaptureService : Service() {
     private fun buildNotification(): Notification {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, CHANNEL_ID)
-                .setContentTitle("Agent Node")
-                .setContentText("Recording screen...")
+                .setContentTitle(uiText(ai.cjym.agentclaw.R.string.ui_agent_node))
+                .setContentText(uiText(ai.cjym.agentclaw.R.string.ui_recording_screen))
                 .setSmallIcon(android.R.drawable.ic_media_play)
                 .build()
         } else {
             @Suppress("DEPRECATION")
             Notification.Builder(this)
-                .setContentTitle("Agent Node")
-                .setContentText("Recording screen...")
+                .setContentTitle(uiText(ai.cjym.agentclaw.R.string.ui_agent_node))
+                .setContentText(uiText(ai.cjym.agentclaw.R.string.ui_recording_screen))
                 .setSmallIcon(android.R.drawable.ic_media_play)
                 .build()
         }

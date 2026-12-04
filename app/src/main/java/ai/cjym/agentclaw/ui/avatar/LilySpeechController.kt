@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.ui.avatar
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.guiji.duix.sdk.client.DUIX
 import android.content.Context
 import android.media.AudioAttributes
@@ -15,6 +17,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import android.os.Handler
+import android.os.Looper
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -36,10 +41,10 @@ class LilySpeechController(
         val generation = playbackGeneration.incrementAndGet()
         // Recreate the engine for every response so changes made in Android's
         // system TTS settings (engine/voice/rate) are picked up immediately.
-        tts?.stop()
-        tts?.shutdown()
+        runCatching { tts?.stop() }
+        runCatching { tts?.shutdown() }
         tts = null
-        val engine = ensureTts()
+        val engine = withTimeout(10_000L) { ensureTts() }
         val sentences = splitSentences(text)
         if (sentences.isEmpty()) return
         onSpeaking(true)
@@ -49,16 +54,16 @@ class LilySpeechController(
                 onSentence(sentence.second)
                 val wav = File(context.cacheDir, "lily_tts_${UUID.randomUUID()}.wav")
                 try {
-                    synthesize(engine, sentence.first, wav, "lily-$index-${System.nanoTime()}")
+                    withTimeout(20_000L) { synthesize(engine, sentence.first, wav, "lily-$index-${System.nanoTime()}") }
                     val pcm = withContext(Dispatchers.IO) { readAndResampleWav(wav) }
                     playPcm(pcm, generation, lipLeadMs)
                 } finally {
                     wav.delete()
                 }
             }
-        } catch (_: CancellationException) {
+        } catch (error: CancellationException) {
             stop()
-            throw CancellationException()
+            throw error
         } finally {
             if (playbackGeneration.get() == generation) {
                 onSentence(null)
@@ -69,54 +74,54 @@ class LilySpeechController(
 
     fun stop() {
         playbackGeneration.incrementAndGet()
-        tts?.stop()
-        duixProvider()?.stopAudio()
+        runCatching { tts?.stop() }
+        runCatching { duixProvider()?.stopAudio() }
         onSentence(null)
         onSpeaking(false)
     }
 
-    fun release() { stop(); tts?.shutdown(); tts = null }
+    fun release() { stop(); runCatching { tts?.shutdown() }; tts = null }
 
     private suspend fun ensureTts(): TextToSpeech = tts ?: suspendCancellableCoroutine { continuation ->
         var created: TextToSpeech? = null
         created = TextToSpeech(context.applicationContext) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                val maleMarkers = listOf(
-                    "male", "man", "boy", "男", "yunxi", "yunyang", "yunjian",
-                    "xiaoming", "xiaofeng", "xiaogang", "kangkang", "cmn-cn-x-ccd",
-                    "zh-cn-x-ccd", "zh_cn_male", "chinese_male", "温文尔雅", "晴朗",
-                    "遒劲", "紧劲", "wenwenerya", "qinglang", "huawei_male"
-                )
-                val femaleMarkers = listOf(
-                    "female", "woman", "girl", "女", "xiaoxiao", "xiaoyi", "xiaomeng",
-                    "xiaoyan", "xiaobei"
-                )
-                val chineseVoices = created?.voices.orEmpty().filter { it.locale.language == "zh" }
-                val maleVoice = chineseVoices
-                    .filter { voice ->
-                        val descriptor = (
-                            voice.name + " " + voice.features.joinToString(" ") + " " +
-                                voice.locale.displayName + " " + voice.toString()
-                            ).lowercase()
-                        maleMarkers.any(descriptor::contains) && femaleMarkers.none(descriptor::contains)
-                    }
-                    .maxByOrNull { voice ->
-                        (if (!voice.isNetworkConnectionRequired) 100 else 0) + voice.quality
-                    }
-                if (maleVoice != null) {
-                    created?.voice = maleVoice
+            // Some OEM engines callback immediately. Post so the constructor has assigned created.
+            Handler(Looper.getMainLooper()).post {
+                val engine = created
+                if (!continuation.isActive) {
+                    runCatching { engine?.shutdown() }
+                    return@post
                 }
-                Log.i(
-                    "LilySpeech",
-                    "systemEngine=${created?.defaultEngine}, selectedMale=${maleVoice?.name}, " +
-                        "voice=${created?.voice?.name}, locale=${created?.voice?.locale}, " +
-                        "availableVoices=${chineseVoices.joinToString { it.name }}"
-                )
-                tts = created
-                continuation.resume(requireNotNull(created))
-            } else continuation.cancel(IllegalStateException("系统语音初始化失败"))
+                if (status != TextToSpeech.SUCCESS || engine == null) {
+                    runCatching { engine?.shutdown() }
+                    continuation.cancel(IllegalStateException(uiText(ai.cjym.agentclaw.R.string.ui_failed_to_initialize_system_speech)))
+                    return@post
+                }
+                // Voice metadata is vendor supplied: features and even voice enumeration may fail.
+                // Keep the engine's default voice whenever optional selection is unsupported.
+                runCatching {
+                    val maleMarkers = listOf("male", "man", "boy", "男", "yunxi", "yunyang", "yunjian",
+                        "xiaoming", "xiaofeng", "xiaogang", "kangkang", "cmn-cn-x-ccd",
+                        "zh-cn-x-ccd", "zh_cn_male", "chinese_male", "温文尔雅", "晴朗",
+                        "遒劲", "紧劲", "wenwenerya", "qinglang", "huawei_male")
+                    val femaleMarkers = listOf("female", "woman", "girl", "女", "xiaoxiao", "xiaoyi", "xiaomeng", "xiaoyan", "xiaobei")
+                    val maleVoice = engine.voices.orEmpty().filter { voice ->
+                        runCatching {
+                            val descriptor = "${voice.name} ${voice.features.orEmpty().joinToString(" ")} ${voice.locale}".lowercase()
+                            voice.locale?.language == "zh" && maleMarkers.any(descriptor::contains) && femaleMarkers.none(descriptor::contains)
+                        }.getOrDefault(false)
+                    }.maxByOrNull { voice ->
+                        runCatching { (if (!voice.isNetworkConnectionRequired) 100 else 0) + voice.quality }.getOrDefault(0)
+                    }
+                    if (maleVoice != null) engine.voice = maleVoice
+                }.onFailure { Log.w("LilySpeech", "Optional voice selection unavailable; using system default", it) }
+                if (continuation.isActive) {
+                    tts = engine
+                    continuation.resume(engine)
+                } else runCatching { engine.shutdown() }
+            }
         }
-        continuation.invokeOnCancellation { created?.shutdown() }
+        continuation.invokeOnCancellation { runCatching { created?.shutdown() } }
     }
 
     private suspend fun synthesize(engine: TextToSpeech, text: String, file: File, id: String) = suspendCancellableCoroutine<Unit> { continuation ->
@@ -125,12 +130,12 @@ class LilySpeechController(
             override fun onDone(utteranceId: String?) { if (utteranceId == id && continuation.isActive) continuation.resume(Unit) }
             @Deprecated("Deprecated in Java") override fun onError(utteranceId: String?) { onError(utteranceId, TextToSpeech.ERROR) }
             override fun onError(utteranceId: String?, errorCode: Int) {
-                if (utteranceId == id && continuation.isActive) continuation.cancel(IllegalStateException("语音合成失败：$errorCode"))
+                if (utteranceId == id && continuation.isActive) continuation.cancel(IllegalStateException(uiText(ai.cjym.agentclaw.R.string.ui_speech_synthesis_failed, errorCode)))
             }
         })
         val result = engine.synthesizeToFile(text, Bundle(), file, id)
-        if (result != TextToSpeech.SUCCESS && continuation.isActive) continuation.cancel(IllegalStateException("语音合成启动失败"))
-        continuation.invokeOnCancellation { engine.stop() }
+        if (result != TextToSpeech.SUCCESS && continuation.isActive) continuation.cancel(IllegalStateException(uiText(ai.cjym.agentclaw.R.string.ui_failed_to_start_speech_synthesis)))
+        continuation.invokeOnCancellation { runCatching { engine.stop() } }
     }
 
     private suspend fun playPcm(pcm: ByteArray, generation: Long, lipLeadMs: Int) = withContext(Dispatchers.IO) {
@@ -203,7 +208,7 @@ class LilySpeechController(
             }
             cursor += 8 + size + (size and 1)
         }
-        require(dataOffset >= 0 && bits == 16) { "系统语音未输出可用的 PCM WAV" }
+        require(dataOffset >= 0 && bits == 16) { uiText(ai.cjym.agentclaw.R.string.ui_system_speech_did_not_produce_usable_pcm_wav_audio) }
         val frameCount = dataSize / 2 / channels
         val mono = ShortArray(frameCount) { frame ->
             var sum = 0

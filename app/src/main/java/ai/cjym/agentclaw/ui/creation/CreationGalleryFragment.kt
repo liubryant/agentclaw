@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.ui.creation
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.cjym.agentclaw.R
 import ai.cjym.agentclaw.databinding.FragmentCreationGalleryBinding
 import ai.cjym.agentclaw.pay.PaymentApi
@@ -75,14 +77,14 @@ class CreationGalleryFragment :
         val today = java.time.LocalDate.now()
         val expiry = runCatching { java.time.LocalDate.parse(expires) }.getOrNull() ?: return
         val days = java.time.temporal.ChronoUnit.DAYS.between(today, expiry)
-        val msg = if (days <= 0) "会员已到期，续费后继续享受会员权益" else "会员还有 ${days} 天到期，续费后不间断享受权益"
+        val msg = if (days <= 0) uiText(ai.cjym.agentclaw.R.string.ui_your_membership_has_expired_renew_to_keep_enjoying_your) else uiText(ai.cjym.agentclaw.R.string.ui_your_membership_expires_in_days_renew_to_keep_your, days)
         android.app.AlertDialog.Builder(ctx)
-            .setTitle("会员即将到期")
+            .setTitle(uiText(ai.cjym.agentclaw.R.string.ui_membership_expiring_soon))
             .setMessage(msg)
-            .setPositiveButton("立即续费") { _, _ ->
+            .setPositiveButton(uiText(ai.cjym.agentclaw.R.string.ui_renew_now)) { _, _ ->
                 startActivity(ai.cjym.agentclaw.VipActivity.createIntent(ctx))
             }
-            .setNegativeButton("稍后再说", null)
+            .setNegativeButton(uiText(ai.cjym.agentclaw.R.string.ui_not_now), null)
             .show()
     }
 

@@ -186,13 +186,19 @@
                 android:paddingEnd="12dp">
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/misans_medium"
-                    android:text="✦  VIP 会员"
+                    android:text="@string/ui_vip_membership"
                     android:textColor="#F5D69D"
                     android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    android:maxLines="1"
+                    android:scrollHorizontally="false"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="8sp"
+                    app:autoSizeMaxTextSize="13sp"
+                    app:autoSizeStepGranularity="1sp" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -200,9 +206,15 @@
                     android:layout_marginTop="5dp"
                     android:fontFamily="@font/misans_medium"
                     android:gravity="center"
-                    android:text="解锁满血 AI"
+                    android:text="@string/ui_unlock_the_full_power_of_ai"
                     android:textColor="#C9AA79"
-                    android:textSize="10sp" />
+                    android:textSize="10sp"
+                    android:maxLines="2"
+                    android:scrollHorizontally="false"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="7sp"
+                    app:autoSizeMaxTextSize="10sp"
+                    app:autoSizeStepGranularity="1sp" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

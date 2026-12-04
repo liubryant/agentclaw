@@ -25,13 +25,13 @@
                 android:layout_height="18dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_shell_file"
-                android:contentDescription="文件管理" />
+                android:contentDescription="@string/ui_files" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:text="文件管理"
+                android:text="@string/ui_files"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp"
                 android:fontFamily="@font/misans_medium"
@@ -43,7 +43,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="关闭"
+            android:contentDescription="@string/ui_close"
             android:src="@android:drawable/ic_menu_close_clear_cancel"
             android:tint="@color/text_secondary" />
     </LinearLayout>
@@ -85,7 +85,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="暂无对话生成的文档"
+                android:text="@string/ui_no_documents_generated_in_chats_yet"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp"
                 android:fontFamily="@font/misans_normal" />

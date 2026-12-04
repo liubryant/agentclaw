@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.ui.startup
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.inmo.core_common.ui.viewModel.BaseViewModel
 import ai.cjym.agentclaw.di.AppGraph
 import ai.cjym.agentclaw.domain.model.StartupStep
@@ -17,7 +19,7 @@ class StartupViewModel : BaseViewModel() {
     data class StartupUiState(
         val step: StartupStep = StartupStep.COMPLETE,
         val progress: Double = 0.0,
-        val message: String = "Preparing startup",
+        val message: String = uiText(ai.cjym.agentclaw.R.string.ui_preparing_startup),
         val errorMessage: String? = null,
         val completed: Boolean = false,
         val isRunning: Boolean = false,
@@ -33,10 +35,10 @@ class StartupViewModel : BaseViewModel() {
             _state.value = StartupUiState(
                 step = StartupStep.COMPLETE,
                 progress = 1.0,
-                message = "Starting up...",
+                message = uiText(ai.cjym.agentclaw.R.string.ui_starting_up),
                 completed = false,
                 isRunning = true,
-                steps = listOf(StepUiState(label = "Initializing", active = true, complete = false))
+                steps = listOf(StepUiState(label = uiText(ai.cjym.agentclaw.R.string.ui_initializing), active = true, complete = false))
             )
 
             // Mark setup complete — node connects asynchronously in the background
@@ -47,10 +49,10 @@ class StartupViewModel : BaseViewModel() {
             _state.value = StartupUiState(
                 step = StartupStep.COMPLETE,
                 progress = 1.0,
-                message = "Ready",
+                message = uiText(ai.cjym.agentclaw.R.string.ui_ready),
                 completed = true,
                 isRunning = false,
-                steps = listOf(StepUiState(label = "Initializing", active = false, complete = true))
+                steps = listOf(StepUiState(label = uiText(ai.cjym.agentclaw.R.string.ui_initializing), active = false, complete = true))
             )
             onComplete()
         }
@@ -58,7 +60,7 @@ class StartupViewModel : BaseViewModel() {
 
     companion object {
         private fun defaultSteps(): List<StepUiState> = listOf(
-            StepUiState(label = "Initializing", active = true, complete = false)
+            StepUiState(label = uiText(ai.cjym.agentclaw.R.string.ui_initializing), active = true, complete = false)
         )
     }
 }

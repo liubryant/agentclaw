@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.ui.avatar
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.cjym.agentclaw.R
 import ai.cjym.agentclaw.VipActivity
 import ai.cjym.agentclaw.data.repository.ChatService
@@ -73,12 +75,14 @@ class AvatarFragment : Fragment() {
     private var activeAssistantText = ""
     private var greetingMotionName: String? = null
     private var greetingIndex = 0
+    private var modelReady = false
+    private var greetingJob: Job? = null
     private var isAvatarSpeaking = false
     private val history = mutableListOf<ChatMessage>()
     private val chatService by lazy { ChatService(requireContext().applicationContext) }
     private val chatRepository by lazy { ChatRepository(requireContext().applicationContext) }
     private val permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) startListening() else toast("需要麦克风权限才能语音对话")
+        if (granted) startListening() else toast(uiText(ai.cjym.agentclaw.R.string.ui_microphone_permission_is_required_for_voice_chat))
     }
     private val systemAsrLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         stopListeningUi()
@@ -105,6 +109,7 @@ class AvatarFragment : Fragment() {
         binding.messageInput.addTextChangedListener(SimpleTextWatcher { binding.sendButton.isEnabled = it.trim().isNotEmpty() })
         binding.sendButton.setOnClickListener { sendInput(hideKeyboard = true) }
         binding.stopCurrentSession.setOnClickListener {
+            greetingJob?.cancel()
             requestJob?.cancel()
             speechController?.stop()
             highlightSentence(null)
@@ -134,7 +139,7 @@ class AvatarFragment : Fragment() {
         }
         speechController = LilySpeechController(requireContext().applicationContext, { duix }, ::highlightSentence, ::setSpeaking)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            binding.modelLoadingText.text = "AI 数字人需要 Android 10 或更高版本"
+            binding.modelLoadingText.text = uiText(ai.cjym.agentclaw.R.string.ui_ai_avatars_require_android_10_or_later)
         } else installAndStartDuix()
     }
 
@@ -162,10 +167,10 @@ class AvatarFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             runCatching {
                 DuixAssetInstaller.install(requireContext()) { progress ->
-                    _binding?.root?.post { if (_binding != null) binding.modelLoadingText.text = "首次准备 Lily… $progress%" }
+                    _binding?.root?.post { if (_binding != null) binding.modelLoadingText.text = uiText(ai.cjym.agentclaw.R.string.ui_preparing_lily_for_the_first_time, progress) }
                 }
             }.onSuccess { initializeDuix() }
-                .onFailure { showModelError("Lily 资源准备失败：${it.message}") }
+                .onFailure { showModelError(uiText(ai.cjym.agentclaw.R.string.ui_failed_to_prepare_lily_resources, it.message.orEmpty())) }
         }
     }
 
@@ -183,11 +188,12 @@ class AvatarFragment : Fragment() {
                 if (_binding == null) return@post
                 when (event) {
                     Constant.CALLBACK_EVENT_INIT_READY -> {
+                        modelReady = true
                         greetingMotionName = findGreetingMotion(info as? ModelInfo)
                         binding.modelLoading.visibility = View.GONE
                         binding.avatarPoster.visibility = View.GONE
                     }
-                    Constant.CALLBACK_EVENT_INIT_ERROR -> showModelError("Lily 初始化失败：$message")
+                    Constant.CALLBACK_EVENT_INIT_ERROR -> showModelError(uiText(ai.cjym.agentclaw.R.string.ui_failed_to_initialize_lily, message))
                 }
             }
         }
@@ -211,23 +217,39 @@ class AvatarFragment : Fragment() {
     }
 
     private fun playAvatarGreeting() {
-        if (requestJob?.isActive == true || isListening || isAvatarSpeaking) {
-            toast("对话进行中，请稍候")
+        if (requestJob?.isActive == true || greetingJob?.isActive == true || isListening || isAvatarSpeaking) {
+            toast(uiText(ai.cjym.agentclaw.R.string.ui_a_conversation_is_in_progress_please_wait))
             return
         }
-        if (duix == null) {
-            toast("Lily 正在准备，请稍候")
+        if (!modelReady || duix == null || speechController == null) {
+            toast(uiText(ai.cjym.agentclaw.R.string.ui_lily_is_getting_ready_please_wait))
             return
         }
         speechController?.stop()
-        greetingMotionName?.let { duix?.startMotion(it, true) }
-            ?: duix?.startRandomMotion(true)
+        // Only play a known model motion after INIT_READY; no random-motion fallback.
+        runCatching { greetingMotionName?.let { duix?.startMotion(it, true) } }
+            .onFailure { android.util.Log.w("Avatar", "Greeting motion unavailable", it) }
         activeAssistantView = null
         activeAssistantText = ""
         val greeting = AVATAR_GREETINGS[greetingIndex % AVATAR_GREETINGS.size]
         greetingIndex = (greetingIndex + 1) % AVATAR_GREETINGS.size
-        viewLifecycleOwner.lifecycleScope.launch {
-            speechController?.speak(greeting, lipLeadMs = SPEECH_LIP_LEAD_MS)
+        greetingJob = viewLifecycleOwner.lifecycleScope.launch {
+            speakSafely(greeting)
+        }
+    }
+
+    private suspend fun speakSafely(text: String) {
+        try {
+            speechController?.speak(text, lipLeadMs = SPEECH_LIP_LEAD_MS)
+        } catch (error: kotlinx.coroutines.CancellationException) {
+            // Initialization/synthesis timeouts are recoverable; lifecycle cancellation must propagate.
+            if (error !is kotlinx.coroutines.TimeoutCancellationException) throw error
+            speechController?.stop()
+            if (_binding != null && isAdded) toast(uiText(R.string.avatar_speech_unavailable))
+        } catch (error: Exception) {
+            android.util.Log.w("Avatar", "Speech unavailable", error)
+            speechController?.stop()
+            if (_binding != null && isAdded) toast(uiText(R.string.avatar_speech_unavailable))
         }
     }
 
@@ -268,7 +290,7 @@ class AvatarFragment : Fragment() {
             chatService.sendMessageStream(context)
                 .catch { error ->
                     setThinking(false)
-                    addMessage("暂时无法回答：${error.message ?: "网络异常"}", false)
+                    addMessage(uiText(ai.cjym.agentclaw.R.string.ui_unable_to_answer_right_now, error.message ?: uiText(ai.cjym.agentclaw.R.string.ui_network_error)), false)
                 }
                 .collect { chunk -> answer.append(chunk) }
             if (answer.isNotBlank()) {
@@ -280,7 +302,7 @@ class AvatarFragment : Fragment() {
                 chatRepository.touchSession(AVATAR_SESSION_ID)
                 activeAssistantText = reply
                 activeAssistantView = addMessage(reply, false)
-                speechController?.speak(reply, lipLeadMs = SPEECH_LIP_LEAD_MS)
+                speakSafely(reply)
             }
         }
     }
@@ -354,17 +376,17 @@ class AvatarFragment : Fragment() {
         speechRecognizer = recognizer
         recognizer.apply {
             setRecognitionListener(object : RecognitionListener {
-                override fun onReadyForSpeech(params: Bundle?) { showListening("请开始说话") }
-                override fun onBeginningOfSpeech() { showListening("正在聆听…") }
+                override fun onReadyForSpeech(params: Bundle?) { showListening(uiText(ai.cjym.agentclaw.R.string.ui_start_speaking)) }
+                override fun onBeginningOfSpeech() { showListening(uiText(ai.cjym.agentclaw.R.string.ui_listening)) }
                 override fun onRmsChanged(rmsdB: Float) = Unit
                 override fun onBufferReceived(buffer: ByteArray?) = Unit
-                override fun onEndOfSpeech() { showListening("正在识别…") }
+                override fun onEndOfSpeech() { showListening(uiText(ai.cjym.agentclaw.R.string.ui_recognizing)) }
                 override fun onError(error: Int) {
                     stopAsr()
                     when (error) {
-                        SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> toast("没有听清，请再试一次")
-                        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> toast("请允许麦克风权限后重试")
-                        else -> toast("语音识别暂时不可用，请重试")
+                        SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> toast(uiText(ai.cjym.agentclaw.R.string.ui_could_not_hear_you_please_try_again))
+                        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> toast(uiText(ai.cjym.agentclaw.R.string.ui_allow_microphone_access_and_try_again))
+                        else -> toast(uiText(ai.cjym.agentclaw.R.string.ui_speech_recognition_is_unavailable_please_try_again))
                     }
                 }
                 override fun onResults(results: Bundle?) {
@@ -381,7 +403,7 @@ class AvatarFragment : Fragment() {
         }
         val intent = recognitionIntent()
         runCatching { recognizer.startListening(intent) }
-            .onSuccess { showListening("正在准备聆听…") }
+            .onSuccess { showListening(uiText(ai.cjym.agentclaw.R.string.ui_getting_ready_to_listen)) }
             .onFailure { stopAsr(); launchSystemRecognizer() }
     }
 
@@ -405,12 +427,12 @@ class AvatarFragment : Fragment() {
     private fun launchSystemRecognizer() {
         val intent = recognitionIntent()
         if (intent.resolveActivity(requireContext().packageManager) == null) {
-            toast("请安装或启用系统语音识别服务")
+            toast(uiText(ai.cjym.agentclaw.R.string.ui_install_or_enable_a_system_speech_recognition_service))
             stopListeningUi()
             return
         }
         runCatching { systemAsrLauncher.launch(intent) }
-            .onFailure { toast("无法启动系统语音识别"); stopListeningUi() }
+            .onFailure { toast(uiText(ai.cjym.agentclaw.R.string.ui_could_not_start_system_speech_recognition)); stopListeningUi() }
     }
 
     private fun stopAsr(updateUi: Boolean = true) {
@@ -498,18 +520,18 @@ class AvatarFragment : Fragment() {
             compoundDrawableTintList = android.content.res.ColorStateList.valueOf(Color.rgb(91, 101, 128))
             setOnClickListener { popup.dismiss(); onClick() }
         }
-        content.addView(action("复制", R.drawable.ic_avatar_action_copy) {
+        content.addView(action(uiText(ai.cjym.agentclaw.R.string.ui_copy), R.drawable.ic_avatar_action_copy) {
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            clipboard.setPrimaryClip(ClipData.newPlainText("智能体对话", text))
-            toast("已复制全文")
+            clipboard.setPrimaryClip(ClipData.newPlainText(uiText(ai.cjym.agentclaw.R.string.ui_ai_conversation), text))
+            toast(uiText(ai.cjym.agentclaw.R.string.ui_full_text_copied))
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        content.addView(action("朗读全文", R.drawable.ic_avatar_action_speak) {
+        content.addView(action(uiText(ai.cjym.agentclaw.R.string.ui_read_aloud), R.drawable.ic_avatar_action_speak) {
             requestJob?.cancel()
             speechController?.stop()
             activeAssistantText = text
             activeAssistantView = anchor
             viewLifecycleOwner.lifecycleScope.launch {
-                speechController?.speak(text, lipLeadMs = SPEECH_LIP_LEAD_MS)
+                speakSafely(text)
             }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         popup.showAsDropDown(anchor, 0, -anchor.height)
@@ -558,12 +580,15 @@ class AvatarFragment : Fragment() {
         ViewCompat.requestApplyInsets(root)
     }
 
-    private fun showModelError(message: String) { binding.modelLoading.visibility = View.VISIBLE; binding.modelLoadingText.text = message }
+    private fun showModelError(message: String) { modelReady = false; binding.modelLoading.visibility = View.VISIBLE; binding.modelLoadingText.text = message }
     private fun message(role: ChatRole, content: String) = ChatMessage(UUID.randomUUID().toString(), AVATAR_SESSION_ID, role, content, System.currentTimeMillis())
     private fun dp(value: Float) = value * resources.displayMetrics.density
     private fun toast(value: String) = Toast.makeText(requireContext(), value, Toast.LENGTH_SHORT).show()
 
     override fun onDestroyView() {
+        modelReady = false
+        greetingJob?.cancel()
+        greetingJob = null
         requestJob?.cancel()
         statusRotator?.hide()
         statusRotator = null
@@ -580,7 +605,7 @@ class AvatarFragment : Fragment() {
     private companion object {
         const val SHELL_BOTTOM_NAV_HEIGHT_DP = 68f
         const val AVATAR_SESSION_ID = "avatar-sofia"
-        const val AVATAR_SESSION_TITLE = "AI数字人 Lily"
+        val AVATAR_SESSION_TITLE = uiText(ai.cjym.agentclaw.R.string.ui_ai_avatar_lily)
         const val WELCOME_MESSAGE = "你好，我是你的 AI 数字人 Lily。你可以直接说话，也可以输入文字。"
         val AVATAR_GREETINGS = listOf(
             "你好，我是 Lily，很高兴认识你。",

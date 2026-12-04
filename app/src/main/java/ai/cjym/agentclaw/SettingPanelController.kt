@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.cjym.agentclaw.constants.AppConstants
 import ai.cjym.agentclaw.data.repository.GithubSkillImportService
 import ai.cjym.agentclaw.di.AppGraph
@@ -739,7 +741,7 @@ class SettingPanelController(
         title?.text = skill.title
         tag?.text = skill.tag
         desc?.text = skill.content
-        status?.text = "当前状态：${if (skill.enabled) "已开启" else "已关闭"}"
+        status?.text = uiText(ai.cjym.agentclaw.R.string.ui_status, if (skill.enabled) uiText(ai.cjym.agentclaw.R.string.ui_enabled) else uiText(ai.cjym.agentclaw.R.string.ui_disabled))
 
         val removable = !isNonRemovableBuiltinSkill(skill)
         removeButton?.isEnabled = removable
@@ -1012,7 +1014,7 @@ class SettingPanelController(
 
     private fun moveSkillDir(source: File, target: File) {
         if (!source.exists()) {
-            throw IllegalStateException("技能目录不存在: ${source.absolutePath}")
+            throw IllegalStateException(uiText(ai.cjym.agentclaw.R.string.ui_skill_directory_not_found, source.absolutePath))
         }
 
         target.parentFile?.mkdirs()

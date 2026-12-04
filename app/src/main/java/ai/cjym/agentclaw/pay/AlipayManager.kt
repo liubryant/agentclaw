@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.pay
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import android.app.Activity
 import com.alipay.sdk.app.PayTask
 
@@ -22,7 +24,7 @@ object AlipayManager {
                     "9000" -> callback.onSuccess()
                     "8000" -> callback.onProcessing()
                     "6001" -> callback.onCancelled()
-                    else -> callback.onFailed(result["memo"] ?: "支付失败")
+                    else -> callback.onFailed(result["memo"] ?: uiText(ai.cjym.agentclaw.R.string.ui_payment_failed))
                 }
             }
         }.start()

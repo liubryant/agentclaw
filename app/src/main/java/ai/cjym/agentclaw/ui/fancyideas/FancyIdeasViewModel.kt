@@ -1,11 +1,13 @@
 package ai.cjym.agentclaw.ui.fancyideas
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.cjym.agentclaw.R
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 
 class FancyIdeasViewModel(application: Application) : AndroidViewModel(application) {
-    val tokenUsageText: String = "已用0万，剩余100%"
+    val tokenUsageText: String = uiText(ai.cjym.agentclaw.R.string.ui_used_0_remaining_100)
 
     private val titles: Array<String> =
         application.resources.getStringArray(R.array.fancy_ideas_titles)

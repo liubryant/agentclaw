@@ -284,7 +284,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:scaleType="centerCrop"
-                            android:contentDescription="已选图片" />
+                            android:contentDescription="@string/ui_selected_image" />
 
                     </com.google.android.material.card.MaterialCardView>
 
@@ -299,7 +299,7 @@
                         android:padding="0dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_thumbnail_remove"
-                        android:contentDescription="删除图片" />
+                        android:contentDescription="@string/ui_remove_image" />
                 </FrameLayout>
             </LinearLayout>
 
@@ -346,7 +346,7 @@
                         android:layout_width="26dp"
                         android:layout_height="26dp"
                         android:background="@android:color/transparent"
-                        android:contentDescription="添加图片"
+                        android:contentDescription="@string/ui_add_image"
                         android:padding="0dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_composer_attach" />

@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.ui.shell
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.inmo.core_common.ui.activity.BaseBindingActivity
 import ai.inmo.core_common.ui.dialog.CommonMessageDialog
 import ai.inmo.core_common.utils.Logger
@@ -1109,7 +1111,7 @@ class ShellActivity : BaseBindingActivity<ActivityShellBinding>(ActivityShellBin
             tryStartActivity(fallbackIntent)
 
         if (!opened) {
-            Toast.makeText(this, "未找到可用的文件管理器", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, uiText(ai.cjym.agentclaw.R.string.ui_no_file_manager_available), Toast.LENGTH_SHORT).show()
         }
     }
 

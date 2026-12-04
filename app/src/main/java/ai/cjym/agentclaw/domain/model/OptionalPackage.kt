@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.domain.model
 
+import ai.cjym.agentclaw.i18n.uiText
+
 data class OptionalPackage(
     val id: String,
     val name: String,
@@ -19,7 +21,7 @@ data class OptionalPackage(
         val GO = OptionalPackage(
             id = "go",
             name = "Go (Golang)",
-            description = "Go programming language compiler and tools",
+            description = uiText(ai.cjym.agentclaw.R.string.ui_go_programming_language_compiler_and_tools),
             iconResName = "ic_integration_instructions",
             color = 0xFF00BCD4.toInt(),
             installCommand = "set -e; " +
@@ -39,7 +41,7 @@ data class OptionalPackage(
         val BREW = OptionalPackage(
             id = "brew",
             name = "Homebrew",
-            description = "The missing package manager for Linux",
+            description = uiText(ai.cjym.agentclaw.R.string.ui_the_missing_package_manager_for_linux),
             iconResName = "ic_science",
             color = 0xFFFFC107.toInt(),
             installCommand = "set -e; " +
@@ -69,7 +71,7 @@ data class OptionalPackage(
         val SSH = OptionalPackage(
             id = "ssh",
             name = "OpenSSH",
-            description = "SSH client and server for secure remote access",
+            description = uiText(ai.cjym.agentclaw.R.string.ui_ssh_client_and_server_for_secure_remote_access),
             iconResName = "ic_vpn_key",
             color = 0xFF009688.toInt(),
             installCommand = "set -e; " +

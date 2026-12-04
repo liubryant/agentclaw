@@ -1,5 +1,7 @@
 package ai.cjym.agentclaw.ui.widget
 
+import ai.cjym.agentclaw.i18n.uiText
+
 import ai.cjym.agentclaw.databinding.ViewProgressStepBinding
 import android.content.Context
 import android.util.AttributeSet
@@ -24,9 +26,9 @@ class ProgressStepView @JvmOverloads constructor(
     fun setState(active: Boolean, complete: Boolean) {
         binding.indicatorView.isSelected = active || complete
         binding.statusView.text = when {
-            complete -> "Done"
-            active -> "Running"
-            else -> "Pending"
+            complete -> uiText(ai.cjym.agentclaw.R.string.ui_done)
+            active -> uiText(ai.cjym.agentclaw.R.string.ui_running)
+            else -> uiText(ai.cjym.agentclaw.R.string.ui_pending)
         }
     }
 }
